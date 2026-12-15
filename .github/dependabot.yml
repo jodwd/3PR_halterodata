@@ -1,0 +1,11 @@
+# Dependabot : propose chaque mois des PR de mise à jour (failles de sécurité comprises)
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
