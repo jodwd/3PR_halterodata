@@ -2,7 +2,7 @@ require 'mechanize'
 require 'csv'
 
 # ---- Settings ----------------------------------------------------------
-OUTPUT_DIR   = "C:/Users/joris/PycharmProjects/3PR_halterodata"
+OUTPUT_DIR   = ENV.fetch("OUTPUT_DIR", File.expand_path("..", __dir__))  # racine du repo par défaut
 T_RANGE      = 10..10
 FIRST_ID     = 37
 MAX_ID       = 20_000
@@ -12,7 +12,7 @@ EMPTY_STOP   = 2     # stop a t-loop after this many batches in a row with no at
 # ------------------------------------------------------------------------
 
 output_path = File.join(OUTPUT_DIR, "haltero_data_full.csv")
-if File.exist?(output_path)
+if File.exist?(output_path) && ENV["KEEP_BACKUP"] != "0"
   stamp = Time.now.strftime("%d_%m_%Y_%H_%M")
   File.rename(output_path, output_path.sub(".csv", "_#{stamp}.csv"))
 end
