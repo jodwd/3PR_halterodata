@@ -5,7 +5,7 @@ dash_bootstrap_components
 Flask
 numpy==2.4.6
 pandas==3.1.2
-plotly==6.9.0
+plotly==7.2.0
 Werkzeug
 gunicorn
 dash_daq
