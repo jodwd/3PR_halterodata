@@ -74,10 +74,19 @@ jobs:
           done
           python data_transform.py
 
+      # full_haltero_db.csv (~70 Mo, non utilisé par le site) n'est plus committé :
+      # il est disponible en téléchargement dans les artefacts du run (gardé 7 jours).
+      - name: Publier full_haltero_db.csv en artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: full_haltero_db
+          path: full_haltero_db.csv
+          retention-days: 7
+
       # 3. Commit + push sur prod (Render redéploie via son auto-deploy sur prod)
       - name: Committer les nouvelles données sur prod
         run: |
-          git add -A haltero_data_full.csv full_haltero_db.csv parquet_tables python/pages/parquet_tables
+          git add -A haltero_data_full.csv parquet_tables python/pages/parquet_tables
           if git diff --cached --quiet; then
             echo "Aucune nouvelle donnée."
           else

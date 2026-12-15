@@ -32,7 +32,7 @@ Listings : Classement par an par catégorie d'âge, de poids et par ligue
 Le workflow GitHub Actions `.github/workflows/daily_update.yml` tourne tous les jours à 04:00 UTC (et à la demande via l'onglet Actions > "Run workflow") :
 1. la branche `prod` récupère les derniers changements de `master`
 2. `update/athletes_scoresheet.rb` récupère les données Scoresheet dans `haltero_data_full.csv`
-3. `data_transform.py` régénère `full_haltero_db.csv` et les tables parquet
+3. `data_transform.py` régénère les tables parquet (et `full_haltero_db.csv`, trop gros pour être committé : il est téléchargeable dans les artefacts du run)
 4. les données sont committées et poussées sur `prod`
 5. Render redéploie depuis `prod` (auto-deploy)
 
