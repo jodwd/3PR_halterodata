@@ -37,3 +37,6 @@ Le workflow GitHub Actions `.github/workflows/daily_update.yml` tourne tous les 
 5. Render redéploie depuis `prod` (auto-deploy)
 
 `master` reste la version « safe », protégée, qui ne reçoit que des PR.
+
+## 3pr_donnees.xlsm
+Le classeur lit `full_haltero_db.csv` depuis la Release GitHub [`donnees`](https://github.com/jodwd/3PR_halterodata/releases/tag/donnees), republiée chaque jour par le workflow. La requête Power Query, les tableaux croisés et les segments se rafraîchissent à l'ouverture (activer le contenu si Excel le demande).
