@@ -60,6 +60,12 @@ jobs:
             echo "::error::data_transform.py est absent du repo (il est dans .gitignore). Il faut le committer."
             exit 1
           fi
+          for f in info_clubs club_notfound club_alias minima_int; do
+            if [ ! -f "manual_data/$f.csv" ]; then
+              echo "::error::manual_data/$f.csv est absent du repo (manual_data/ est dans .gitignore). Il faut le committer."
+              exit 1
+            fi
+          done
           python data_transform.py
 
       # 3. Commit + push sur master

@@ -91,7 +91,7 @@ def cate_age(cate):
 def main_code():
     try:
         #Connection à la base SQLite
-        db_path = "python/pages/dataltero.db"
+        db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "python", "pages", "dataltero.db")
         conn = sql.connect(database=db_path)
         cur = conn.cursor()
 
@@ -1265,7 +1265,7 @@ def main_code():
        # for res in cur.execute("""SELECT * FROM ATHLETES_SIMILAIRES"""):
         #    print(res)
 
-        output_dir = Path(r"python\pages\parquet_tables")
+        output_dir = Path(__file__).parent / "python" / "pages" / "parquet_tables"
         output_dir.mkdir(exist_ok=True)
 
         tables = pd.read_sql("SELECT name FROM sqlite_master WHERE type='table';",conn)["name"]

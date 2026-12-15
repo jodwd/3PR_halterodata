@@ -2,7 +2,7 @@ require 'mechanize'
 require 'csv'
 
 # ---- Settings ----------------------------------------------------------
-OUTPUT_DIR   = ENV.fetch("OUTPUT_DIR", "C:/Users/joris/PycharmProjects/3PR_halterodata")
+OUTPUT_DIR   = ENV.fetch("OUTPUT_DIR", File.expand_path("..", __dir__))  # racine du repo par défaut
 T_RANGE      = 10..10
 FIRST_ID     = 37
 MAX_ID       = 20_000
