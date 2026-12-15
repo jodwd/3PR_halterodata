@@ -30,7 +30,10 @@ Listings : Classement par an par catégorie d'âge, de poids et par ligue
 
 ## Mise à jour automatique quotidienne
 Le workflow GitHub Actions `.github/workflows/daily_update.yml` tourne tous les jours à 04:00 UTC (et à la demande via l'onglet Actions > "Run workflow") :
-1. `update/athletes_scoresheet.rb` récupère les données Scoresheet dans `haltero_data_full.csv`
-2. `data_transform.py` régénère `full_haltero_db.csv` et les tables parquet
-3. les données sont committées sur `master`
-4. Render redéploie (auto-deploy sur `master`, ou via le secret `RENDER_DEPLOY_HOOK_URL` s'il est défini)
+1. la branche `prod` récupère les derniers changements de `master`
+2. `update/athletes_scoresheet.rb` récupère les données Scoresheet dans `haltero_data_full.csv`
+3. `data_transform.py` régénère `full_haltero_db.csv` et les tables parquet
+4. les données sont committées et poussées sur `prod`
+5. Render redéploie depuis `prod` (auto-deploy)
+
+`master` reste la version « safe », protégée, qui ne reçoit que des PR.
