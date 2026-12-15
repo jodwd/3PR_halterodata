@@ -20,7 +20,7 @@ jobs:
     steps:
       # Les données sont mises à jour sur la branche prod (non protégée), d'où Render déploie.
       - name: Récupérer le repo (prod)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: prod
           fetch-depth: 0
