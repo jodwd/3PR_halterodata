@@ -1,0 +1,84 @@
+name: Mise à jour quotidienne des données
+
+on:
+  schedule:
+    # Tous les jours à 04:00 UTC (05:00 heure de Paris en hiver, 06:00 en été)
+    - cron: "0 4 * * *"
+  workflow_dispatch: {}   # bouton "Run workflow" pour lancer à la main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Récupérer le repo (master)
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          lfs: true
+
+      # 1. Scraping Scoresheet (Ruby)
+      - name: Installer Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Installer les gems
+        run: gem install mechanize --no-document
+
+      - name: Lancer athletes_scoresheet.rb
+        env:
+          OUTPUT_DIR: ${{ github.workspace }}
+          KEEP_BACKUP: "0"   # pas de copie horodatée de l'ancien CSV dans le repo
+        run: ruby update/athletes_scoresheet.rb
+
+      # 2. Transformation (Python)
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Installer les dépendances Python
+        run: |
+          pip install -r requirements.txt
+          pip install openpyxl pyarrow
+          if [ -f requirements-update.txt ]; then pip install -r requirements-update.txt; fi
+
+      - name: Lancer data_transform.py
+        run: |
+          if [ ! -f data_transform.py ]; then
+            echo "::error::data_transform.py est absent du repo (il est dans .gitignore). Il faut le committer."
+            exit 1
+          fi
+          python data_transform.py
+
+      # 3. Commit + push sur master
+      - name: Committer les nouvelles données
+        id: commit
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add -A haltero_data_full.csv full_haltero_db.csv parquet_tables python/pages/parquet_tables
+          if git diff --cached --quiet; then
+            echo "Aucune nouvelle donnée, rien à déployer."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "update $(date -u +'%Y-%m-%d') (auto)"
+            git push origin HEAD:master
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # 4. Déploiement Render (si un deploy hook est configuré ; sinon l'auto-deploy de Render sur master suffit)
+      - name: Déclencher le déploiement Render
+        if: steps.commit.outputs.changed == 'true' && env.RENDER_DEPLOY_HOOK_URL != ''
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null && echo "Déploiement Render lancé"
