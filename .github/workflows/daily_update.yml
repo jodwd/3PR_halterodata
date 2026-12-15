@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: daily-update
@@ -17,8 +18,6 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 180
-    env:
-      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
     steps:
       - name: Récupérer le repo (master)
         uses: actions/checkout@v4
@@ -68,23 +67,31 @@ jobs:
           done
           python data_transform.py
 
-      # 3. Commit + push sur master
-      - name: Committer les nouvelles données
-        id: commit
+      # 3. Commit sur une branche dédiée + PR vers master (master est protégé)
+      #    Render redéploie tout seul quand la PR est mergée (auto-deploy sur master).
+      - name: Ouvrir / mettre à jour la PR de données
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          BRANCH=auto-update/data
+          DAY=$(date -u +'%Y-%m-%d')
           git config user.name  "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
           git add -A haltero_data_full.csv full_haltero_db.csv parquet_tables python/pages/parquet_tables
           if git diff --cached --quiet; then
-            echo "Aucune nouvelle donnée, rien à déployer."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            git commit -m "update $(date -u +'%Y-%m-%d') (auto)"
-            git push origin HEAD:master
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Aucune nouvelle donnée, pas de PR."
+            exit 0
           fi
-
-      # 4. Déploiement Render (si un deploy hook est configuré ; sinon l'auto-deploy de Render sur master suffit)
-      - name: Déclencher le déploiement Render
-        if: steps.commit.outputs.changed == 'true' && env.RENDER_DEPLOY_HOOK_URL != ''
-        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null && echo "Déploiement Render lancé"
+          git checkout -B "$BRANCH"
+          git commit -m "update $DAY (auto)"
+          # la branche repart de master chaque jour : une PR non mergée est remplacée par les données du jour
+          git push --force origin "$BRANCH"
+          PR=$(gh pr list --head "$BRANCH" --base master --state open --json number --jq '.[0].number')
+          if [ -z "$PR" ]; then
+            gh pr create --head "$BRANCH" --base master \
+              --title "Mise à jour des données $DAY" \
+              --body "Données Scoresheet du $DAY, générées par le workflow quotidien. Merger pour déployer sur Render."
+          else
+            gh pr edit "$PR" --title "Mise à jour des données $DAY"
+            echo "PR #$PR mise à jour"
+          fi
