@@ -16,3 +16,6 @@ venv/
 .idea/
 .claude/
 
+
+# Fichiers de verrouillage Office
+~$*
