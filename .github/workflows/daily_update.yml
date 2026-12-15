@@ -83,6 +83,16 @@ jobs:
           path: full_haltero_db.csv
           retention-days: 7
 
+      # Publie aussi le CSV sur la Release "donnees" (URL fixe, lue par la requête Power Query de 3pr_donnees.xlsm)
+      - name: Publier full_haltero_db.csv sur la Release "donnees"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view donnees >/dev/null 2>&1 || \
+            gh release create donnees --target master --title "Données (mise à jour quotidienne)" \
+              --notes "full_haltero_db.csv régénéré chaque jour par le workflow. Source de la requête Power Query de 3pr_donnees.xlsm."
+          gh release upload donnees full_haltero_db.csv --clobber
+
       # 3. Commit + push sur prod (Render redéploie via son auto-deploy sur prod)
       - name: Committer les nouvelles données sur prod
         run: |
