@@ -17,5 +17,4 @@ venv/
 .claude/
 
 # Local data work
-data_transform.py
 manual_data/
