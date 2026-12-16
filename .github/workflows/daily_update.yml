@@ -2,8 +2,11 @@ name: Mise à jour quotidienne des données
 
 on:
   schedule:
-    # Tous les jours à 04:00 UTC (05:00 heure de Paris en hiver, 06:00 en été)
-    - cron: "0 4 * * *"
+    # GitHub retarde ou saute souvent les crons pile à l'heure (forte charge à :00).
+    # Deux créneaux décalés, heure UTC (+1h à Paris en hiver) : si le premier saute,
+    # le second rattrape ; s'ils tournent tous les deux, le second ne trouve rien de nouveau.
+    - cron: "17 3 * * *"
+    - cron: "43 5 * * *"
   workflow_dispatch: {}   # bouton "Run workflow" pour lancer à la main
 
 permissions:
